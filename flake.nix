@@ -1,35 +1,21 @@
 {
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-  };
-  outputs = {
-    nixpkgs,
-    flake-utils,
-    ...
-  }:
-    flake-utils.lib.eachDefaultSystem
-    (system: let
-      pkgs = import nixpkgs {
-        inherit system;
+  inputs.smithers.url = "github:smithersai/smithers";
+
+  outputs = { smithers, ... }:
+    smithers.lib.mkFlake {
+      src = ./.;
+      packages = {
+        default = "//:whatsabi";
+        esm = "//:esm";
+        cjs = "//:cjs";
+        types = "//:types";
       };
-    in {
-      devShells.default = pkgs.mkShell {
-        buildInputs = [
-          pkgs.nodejs_26
-          pkgs.pnpm
-        ] ++ [
-          pkgs.graphviz  # For debugging
-          pkgs.gnumake
-        ];
-
-        shellHook = ''
-          export PS1="[dev] $PS1"
-          export PATH=$PWD/node_modules/.bin:$PATH
-
-          [[ ! -d node_modules ]] && pnpm install
-
-          [[ -f .env ]] && source .env
-        '';
-      };
-    });
+      checks.offline = "//:offline";
+      shellHook = ''
+        export PATH="$PWD/node_modules/.bin:$PATH"
+        if [[ ! -d node_modules ]]; then pnpm install --frozen-lockfile; fi
+        if [[ -f .env ]]; then source .env; fi
+      '';
+      devShell = pkgs: [ pkgs.graphviz pkgs.gnumake ];
+    };
 }
