@@ -9,4 +9,4 @@
 !/.smithers/
 /.smithers/*
 !/.smithers/nix.json
-!/.smithers/validate.mjs
+!/.smithers/affected.json
