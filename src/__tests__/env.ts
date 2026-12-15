@@ -73,7 +73,8 @@ function testerWithContext(tester: ItConcurrent, context: any): TestWithContext 
 }
 
 export function describe_cached(d: string, fn: (context: any) => void) {
-    return describe(d, () => fn({ provider, env, withCache }));
+    const suite = process.env["SKIP_CACHED"] ? describe.skip : describe;
+    return suite(d, () => fn({ provider, env, withCache }));
 }
 
 // TODO: Port this to context-aware wrapper

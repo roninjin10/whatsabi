@@ -5,3 +5,8 @@
 /*.tgz
 /docs
 .cache/
+/pack/
+!/.smithers/
+/.smithers/*
+!/.smithers/nix.json
+!/.smithers/affected.json
