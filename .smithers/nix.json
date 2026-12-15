@@ -431,14 +431,31 @@
     },
     "//:offline": {
       "kind": "test",
-      "inputs": [
-        ".smithers/affected.json",
-        "package.json",
-        "pnpm-workspace.yaml"
-      ],
+      "vitest": {
+        "env": {
+          "SKIP_CACHED": "1"
+        }
+      },
+      "inputs": [],
       "globs": [
         {
+          "include": "src/([^/]+/)*[^/]*\\.test\\.[^/]*",
+          "exclude": []
+        },
+        {
+          "include": "src/([^/]+/)*[^/]*\\.spec\\.[^/]*",
+          "exclude": []
+        },
+        {
           "include": "src/.*",
+          "exclude": []
+        },
+        {
+          "include": "package\\.json",
+          "exclude": []
+        },
+        {
+          "include": "pnpm-workspace\\.yaml",
           "exclude": []
         },
         {
@@ -446,7 +463,11 @@
           "exclude": []
         },
         {
-          "include": "vite\\.config\\.ts",
+          "include": "vitest\\.config\\.[^/]*",
+          "exclude": []
+        },
+        {
+          "include": "vite\\.config\\.[^/]*",
           "exclude": []
         }
       ],
@@ -454,9 +475,12 @@
         "//:deps"
       ],
       "argv": [
-        "sh",
-        "-c",
-        "node --input-type=module -e '\n    import { readFileSync } from \"node:fs\"\n    const profile = JSON.parse(readFileSync(\".smithers/affected.json\", \"utf8\"))\n    Object.assign(process.env, profile.env)\n    const { createVitest } = await import(\"vitest/node\")\n    const ctx = await createVitest(\"test\", {\n      dir: \"src/__tests__\", watch: false, threads: false, cache: false, config: false,\n      testTimeout: profile.testTimeout, testNamePattern: new RegExp(profile.testNamePattern)\n    })\n    try { await ctx.start() } finally { await ctx.close() }\n  '"
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "--environment",
+        "node"
       ],
       "directories": [],
       "files": []
@@ -544,6 +568,6 @@
   },
   "declarations": {
     "WORKSPACE.ts": "46072599ab7a554730a754ef0f0b88c08b7f20ef73b5370dcbe72c55713dd527",
-    "PACKAGE.ts": "15aef658b3d2866e1ee3ad25790d3eaacdf81be200399e70e85cd3906bb46c07"
+    "PACKAGE.ts": "8a86b85d7648505e85b536d320dbf982b79f7f7164fec28d87b2b319c3e8ee3e"
   }
 }
