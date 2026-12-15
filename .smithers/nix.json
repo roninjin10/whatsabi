@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "pnpm": {
     "version": "11.22.0",
     "lockHash": "ec0e73d5c544c3ca8e6c75254ea9f720a8858db83e3f75f2a7f78d9169a1bde2",
@@ -360,26 +360,20 @@
       "inputs": [
         "package.cjs.json",
         "package.json",
-        "pnpm-workspace.yaml",
-        "src/_generated-interfaces.ts",
-        "src/abi.ts",
-        "src/auto.ts",
-        "src/disasm.ts",
-        "src/errors.ts",
-        "src/index.ts",
-        "src/interfaces.ts",
-        "src/internal/debug.ts",
-        "src/internal/filecache.ts",
-        "src/loaders.ts",
-        "src/opcodes.ts",
-        "src/providers.ts",
-        "src/proxies.ts",
-        "src/selectors.ts",
-        "src/slots.ts",
-        "src/utils.ts",
-        "src/whatsabi.ts",
         "tsconfig.base.json",
         "tsconfig.cjs.json"
+      ],
+      "globs": [
+        {
+          "include": "src/([^/]+/)*[^/]*\\.ts",
+          "exclude": [
+            "src/__tests__/.*"
+          ]
+        },
+        {
+          "include": "pnpm-workspace\\.yaml",
+          "exclude": []
+        }
       ],
       "deps": [
         "//:deps"
@@ -407,26 +401,20 @@
       "inputs": [
         "package.esm.json",
         "package.json",
-        "pnpm-workspace.yaml",
-        "src/_generated-interfaces.ts",
-        "src/abi.ts",
-        "src/auto.ts",
-        "src/disasm.ts",
-        "src/errors.ts",
-        "src/index.ts",
-        "src/interfaces.ts",
-        "src/internal/debug.ts",
-        "src/internal/filecache.ts",
-        "src/loaders.ts",
-        "src/opcodes.ts",
-        "src/providers.ts",
-        "src/proxies.ts",
-        "src/selectors.ts",
-        "src/slots.ts",
-        "src/utils.ts",
-        "src/whatsabi.ts",
         "tsconfig.base.json",
         "tsconfig.esm.json"
+      ],
+      "globs": [
+        {
+          "include": "src/([^/]+/)*[^/]*\\.ts",
+          "exclude": [
+            "src/__tests__/.*"
+          ]
+        },
+        {
+          "include": "pnpm-workspace\\.yaml",
+          "exclude": []
+        }
       ],
       "deps": [
         "//:deps"
@@ -444,48 +432,23 @@
     "//:offline": {
       "kind": "test",
       "inputs": [
+        ".smithers/affected.json",
         "package.json",
-        "pnpm-workspace.yaml",
-        "src/__tests__/__fixtures__/proxies.ts",
-        "src/__tests__/__fixtures__/sample.ts",
-        "src/__tests__/__fixtures__/sample2.ts",
-        "src/__tests__/abi.test.ts",
-        "src/__tests__/auto.test.ts",
-        "src/__tests__/disasm.test.ts",
-        "src/__tests__/edges.test.ts",
-        "src/__tests__/env.ts",
-        "src/__tests__/examples.test.ts",
-        "src/__tests__/index.test.ts",
-        "src/__tests__/interfaces.test.ts",
-        "src/__tests__/loaders.test.ts",
-        "src/__tests__/providers.test.ts",
-        "src/__tests__/proxies.test.ts",
-        "src/__tests__/selectors.test.ts",
-        "src/__tests__/util.test.ts",
-        "src/__tests__/vyper.test.ts",
-        "src/_generated-interfaces.ts",
-        "src/abi.ts",
-        "src/auto.ts",
-        "src/disasm.ts",
-        "src/errors.ts",
-        "src/index.ts",
-        "src/interfaces.ts",
-        "src/internal/debug.ts",
-        "src/internal/filecache.ts",
-        "src/loaders.ts",
-        "src/opcodes.ts",
-        "src/providers.ts",
-        "src/proxies.ts",
-        "src/selectors.ts",
-        "src/slots.ts",
-        "src/utils.ts",
-        "src/whatsabi.ts",
-        "tsconfig.base.json",
-        "tsconfig.cjs.json",
-        "tsconfig.esm.json",
-        "tsconfig.json",
-        "tsconfig.types.json",
-        "vite.config.ts"
+        "pnpm-workspace.yaml"
+      ],
+      "globs": [
+        {
+          "include": "src/.*",
+          "exclude": []
+        },
+        {
+          "include": "tsconfig[^/]*\\.json",
+          "exclude": []
+        },
+        {
+          "include": "vite\\.config\\.ts",
+          "exclude": []
+        }
       ],
       "deps": [
         "//:deps"
@@ -493,7 +456,7 @@
       "argv": [
         "sh",
         "-c",
-        "SKIP_CACHED=1 node --input-type=module -e '\n    import { createVitest } from \"vitest/node\"\n    const ctx = await createVitest(\"test\", {\n      dir: \"src/__tests__\", watch: false, threads: false, cache: false, config: false,\n      testTimeout: 15000, testNamePattern: /^(?!.*detecting zero selector)/\n    })\n    try { await ctx.start() } finally { await ctx.close() }\n  '"
+        "node --input-type=module -e '\n    import { readFileSync } from \"node:fs\"\n    const profile = JSON.parse(readFileSync(\".smithers/affected.json\", \"utf8\"))\n    Object.assign(process.env, profile.env)\n    const { createVitest } = await import(\"vitest/node\")\n    const ctx = await createVitest(\"test\", {\n      dir: \"src/__tests__\", watch: false, threads: false, cache: false, config: false,\n      testTimeout: profile.testTimeout, testNamePattern: new RegExp(profile.testNamePattern)\n    })\n    try { await ctx.start() } finally { await ctx.close() }\n  '"
       ],
       "directories": [],
       "files": []
@@ -502,26 +465,20 @@
       "kind": "build",
       "inputs": [
         "package.json",
-        "pnpm-workspace.yaml",
-        "src/_generated-interfaces.ts",
-        "src/abi.ts",
-        "src/auto.ts",
-        "src/disasm.ts",
-        "src/errors.ts",
-        "src/index.ts",
-        "src/interfaces.ts",
-        "src/internal/debug.ts",
-        "src/internal/filecache.ts",
-        "src/loaders.ts",
-        "src/opcodes.ts",
-        "src/providers.ts",
-        "src/proxies.ts",
-        "src/selectors.ts",
-        "src/slots.ts",
-        "src/utils.ts",
-        "src/whatsabi.ts",
         "tsconfig.base.json",
         "tsconfig.types.json"
+      ],
+      "globs": [
+        {
+          "include": "src/([^/]+/)*[^/]*\\.ts",
+          "exclude": [
+            "src/__tests__/.*"
+          ]
+        },
+        {
+          "include": "pnpm-workspace\\.yaml",
+          "exclude": []
+        }
       ],
       "deps": [
         "//:deps"
@@ -540,56 +497,33 @@
       "kind": "build",
       "inputs": [
         ".gitignore",
-        "LICENSE",
-        "README.md",
-        "examples/autoload.ts",
-        "examples/benchmark-selectors.ts",
-        "examples/bytecode.ts",
-        "examples/dot.ts",
-        "examples/index-interfaces.ts",
-        "examples/resolveproxy.ts",
-        "package.json",
-        "pnpm-workspace.yaml",
-        "src/__tests__/__fixtures__/proxies.ts",
-        "src/__tests__/__fixtures__/sample.ts",
-        "src/__tests__/__fixtures__/sample2.ts",
-        "src/__tests__/abi.test.ts",
-        "src/__tests__/auto.test.ts",
-        "src/__tests__/disasm.test.ts",
-        "src/__tests__/edges.test.ts",
-        "src/__tests__/env.ts",
-        "src/__tests__/examples.test.ts",
-        "src/__tests__/index.test.ts",
-        "src/__tests__/interfaces.test.ts",
-        "src/__tests__/loaders.test.ts",
-        "src/__tests__/providers.test.ts",
-        "src/__tests__/proxies.test.ts",
-        "src/__tests__/selectors.test.ts",
-        "src/__tests__/util.test.ts",
-        "src/__tests__/vyper.test.ts",
-        "src/_generated-interfaces.ts",
-        "src/abi.ts",
-        "src/auto.ts",
-        "src/disasm.ts",
-        "src/errors.ts",
-        "src/index.ts",
-        "src/interfaces.ts",
-        "src/internal/debug.ts",
-        "src/internal/filecache.ts",
-        "src/loaders.ts",
-        "src/opcodes.ts",
-        "src/providers.ts",
-        "src/proxies.ts",
-        "src/selectors.ts",
-        "src/slots.ts",
-        "src/utils.ts",
-        "src/whatsabi.ts",
-        "tsconfig.base.json",
-        "tsconfig.cjs.json",
-        "tsconfig.esm.json",
-        "tsconfig.json",
-        "tsconfig.types.json",
-        "vite.config.ts"
+        "package.json"
+      ],
+      "globs": [
+        {
+          "include": "src/.*",
+          "exclude": []
+        },
+        {
+          "include": "examples/.*",
+          "exclude": []
+        },
+        {
+          "include": "[^/]*config\\.[^/]*",
+          "exclude": []
+        },
+        {
+          "include": "README\\.md",
+          "exclude": []
+        },
+        {
+          "include": "LICENSE",
+          "exclude": []
+        },
+        {
+          "include": "pnpm-workspace\\.yaml",
+          "exclude": []
+        }
       ],
       "deps": [
         "//:cjs",
@@ -607,5 +541,9 @@
       ],
       "files": []
     }
+  },
+  "declarations": {
+    "WORKSPACE.ts": "46072599ab7a554730a754ef0f0b88c08b7f20ef73b5370dcbe72c55713dd527",
+    "PACKAGE.ts": "15aef658b3d2866e1ee3ad25790d3eaacdf81be200399e70e85cd3906bb46c07"
   }
 }
