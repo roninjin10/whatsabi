@@ -9,6 +9,10 @@ def git(*args):return run('git',*args).strip()
 sp.run(['git','clone','--depth=110','--no-tags','-b','upstream-efcccc01','https://github.com/roninjin10/whatsabi','source'],check=True)
 for v in ['10.34.5','11.22.0']:
  sp.run(['npm','install','--prefix',str(r/v),'--no-audit','--no-fund','pnpm@'+v],check=True)
+# Install the identical pinned CLI on the agent's PATH once, outside the checkout.
+sp.run(['npm','install','--prefix',str(r/'agent'),'--no-audit','--no-fund','--ignore-scripts',
+        'https://codeload.github.com/smithersai/smithers/tar.gz/65d06c178a6aaba1f9120eb1a06b925fbc04b9cc'],check=True)
+os.environ['PATH']=str(r/'agent/node_modules/.bin')+':'+os.environ['PATH']
 os.chdir('source')
 assert git('rev-parse','HEAD')=='efcccc011a9cb0bca3cdf3ad7e8255bd337125ba'
 rows=re.findall(r'(?m)^([a-f0-9]{40}) Merge pull request #(\d+)',git('log','--first-parent','--format=%H %s'))[:13]
@@ -35,7 +39,7 @@ def stock():
 def setup():print(run(*'pnpm --package=https://codeload.github.com/smithersai/smithers/tar.gz/65d06c178a6aaba1f9120eb1a06b925fbc04b9cc dlx smithers init --write --pin=65d06c178a6aaba1f9120eb1a06b925fbc04b9cc'.split())[-320:])
 def fast():
  started=time.monotonic()
- stdout=run('pnpm','smithers','affected',timeout=170)
+ stdout=run('smithers','affected',timeout=170)
  wall=time.monotonic()-started
  row=next(json.loads(s) for s in stdout.splitlines() if s.startswith('{"inventoryHash"'))
  return wall,row,digest()
